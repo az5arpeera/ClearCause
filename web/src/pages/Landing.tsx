@@ -238,7 +238,7 @@ function Hero({ live }: { live: Live }) {
     <>
     <div className="vivid-hero relative isolate">
       <VividGround id="hero-backdrop" fade="long" />
-      <div className="relative mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 lg:px-10 lg:pt-16">
+      <div className="relative mx-auto max-w-[76rem] px-4 pt-[calc(var(--topbar)+2rem)] sm:px-6 lg:px-10 lg:pt-[calc(var(--topbar)+3.5rem)]">
         <h1 className="max-w-[17ch] text-[2.5rem] leading-[1.02] font-bold tracking-[-0.032em] text-balance text-paper sm:text-[3.25rem] lg:text-[4rem]">
           Give to the causes you'd actually choose.
         </h1>

@@ -108,7 +108,7 @@ export function PageFrame({
             <VividGround id="page-backdrop" photo={photo} fade="short" />
             <div
               className={cn(
-                "mx-auto grid grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-10 pb-24 sm:px-6 md:pt-12 md:pb-28 lg:px-10 lg:pt-14 lg:pb-32",
+                "mx-auto grid grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-[calc(var(--topbar)+1.5rem)] pb-24 sm:px-6 md:pt-[calc(var(--topbar)+2.5rem)] md:pb-28 lg:px-10 lg:pt-[calc(var(--topbar)+3rem)] lg:pb-32",
                 widthClass,
                 aside && "lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16",
               )}
@@ -122,7 +122,7 @@ export function PageFrame({
           </main>
         </>
       ) : (
-        <main id="main" className={cn("mx-auto px-4 pt-10 pb-24 sm:px-6 lg:px-10", widthClass)}>
+        <main id="main" className={cn("mx-auto px-4 pt-[calc(var(--topbar)+2rem)] pb-24 sm:px-6 lg:px-10", widthClass)}>
           {heading}
           {children}
         </main>

@@ -76,7 +76,7 @@ export default function CharityProfile({ id }: { id: string }) {
 /** The profile's shape while it loads, so the page doesn't jump when it arrives. */
 function ProfileSkeleton() {
   return (
-    <main id="main" className="mx-auto max-w-[76rem] px-4 sm:px-6 lg:px-10" aria-busy>
+    <main id="main" className="mx-auto max-w-[76rem] px-4 pt-[calc(var(--topbar)+1rem)] sm:px-6 lg:px-10" aria-busy>
       <span role="status" className="sr-only">Loading charity…</span>
       <div aria-hidden className="pt-6 pb-8 md:pt-8 md:pb-10 lg:pt-10">
         <Bone className="h-4 w-40" />
@@ -106,7 +106,7 @@ function ProfileSkeleton() {
 
 function StatePage({ title, children, busy }: { title: string; children: ReactNode; busy?: boolean }) {
   return (
-    <main id="main" className="mx-auto max-w-[76rem] px-4 py-16 sm:px-6 lg:px-10 lg:py-24" aria-busy={busy || undefined}>
+    <main id="main" className="mx-auto max-w-[76rem] px-4 pt-[calc(var(--topbar)+3rem)] pb-16 sm:px-6 lg:px-10 lg:pt-[calc(var(--topbar)+5rem)] lg:pb-24" aria-busy={busy || undefined}>
       <div className="max-w-[40rem] border-t-2 border-forest pt-5">
         <h1 className="text-[2rem] leading-tight font-bold tracking-[-0.02em]">{title}</h1>
         <p className="mt-3 font-serif text-[1.0625rem] leading-[1.6] text-ink-2">{children}</p>
@@ -139,8 +139,8 @@ function Profile({ charity }: { charity: CharityDetail }) {
 
   return (
     <>
-      {sample ? <SampleNotice name={charity.name} /> : null}
       <GlassHero charity={charity} year={latest} parts={parts} hasPrefs={hasPrefs} hasPrograms={Boolean(extras)} />
+      {sample ? <SampleNotice name={charity.name} /> : null}
       <main id="main" className={cn("mx-auto max-w-[76rem] px-4 sm:px-6 lg:px-10", enterFade)}>
         <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-16">
           {latest && parts ? <Lead charity={charity} year={latest} parts={parts} /> : <NoFigures charity={charity} year={latest} />}

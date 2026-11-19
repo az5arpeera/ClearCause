@@ -50,7 +50,7 @@ export function GlassHero({
     <section aria-labelledby="charity-name" className="vivid-hero relative isolate overflow-hidden text-paper">
       <VividGround id="page-backdrop" photo={causePhoto(charity.causes[0])} fade="long" />
 
-      <div className="mx-auto grid max-w-[76rem] grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-8 pb-32 sm:px-6 md:pt-12 md:pb-40 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16 lg:px-10 lg:pt-16 lg:pb-44">
+      <div className="mx-auto grid max-w-[76rem] grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-[calc(var(--topbar)+1.5rem)] pb-32 sm:px-6 md:pt-[calc(var(--topbar)+2.5rem)] md:pb-40 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-16 lg:px-10 lg:pt-[calc(var(--topbar)+3.5rem)] lg:pb-44">
         <div>
           <nav aria-label="Breadcrumb" className="text-sm text-paper/70">
             <a href={back} className="text-paper/85 underline decoration-paper/30 hover:decoration-paper">

@@ -65,7 +65,7 @@ export default function SignIn() {
       <PageBackdrop />
       <SiteHeader />
 
-      <main id="main" className="mx-auto w-full max-w-[76rem] flex-1 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+      <main id="main" className="mx-auto w-full max-w-[76rem] flex-1 px-4 pt-[calc(var(--topbar)+3rem)] pb-16 sm:px-6 lg:px-10 lg:pt-[calc(var(--topbar)+5rem)] lg:pb-24">
         <div className="glass-card max-w-[26rem] p-6 sm:p-8">
           <h1 className="text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
             {mode === "signin" ? "Sign in to Clear Cause" : "Create your account"}

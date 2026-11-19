@@ -25,7 +25,7 @@ export default function Placeholder({ kind }: { kind: Kind }) {
     <div className="relative isolate flex min-h-svh flex-col bg-paper text-ink">
       <PageBackdrop />
       <SiteHeader />
-      <main id="main" className="mx-auto w-full max-w-[76rem] flex-1 px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
+      <main id="main" className="mx-auto w-full max-w-[76rem] flex-1 px-4 pt-[calc(var(--topbar)+3rem)] pb-16 sm:px-6 lg:px-10 lg:pt-[calc(var(--topbar)+5rem)] lg:pb-24">
         <div className="glass-card max-w-[40rem] p-6 sm:p-8">
           <h1 className="text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">{title}</h1>
           <p className="mt-3 font-serif text-[1.0625rem] leading-[1.6] text-ink-2">{body}</p>
