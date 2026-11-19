@@ -8,6 +8,7 @@ import { causes as causeList } from "@/data/causes"
 import { NORTHSIDE_ID, northsideExtras } from "@/data/sample-charity"
 import { fetchVettedCharityDetails, type CharityDetail } from "@/lib/db"
 import { compactUsd, spendingParts, type SpendPart } from "@/lib/money"
+import { VividGround } from "@/components/Glass"
 import { SiteHeader } from "@/components/SiteHeader"
 import {
   auditChecks,
@@ -235,14 +236,14 @@ function Hero({ live }: { live: Live }) {
 
   return (
     <>
-    <div className="relative">
-      <HeroBackdrop />
+    <div className="vivid-hero relative isolate">
+      <VividGround id="hero-backdrop" fade="long" />
       <div className="relative mx-auto max-w-[76rem] px-4 pt-10 sm:px-6 lg:px-10 lg:pt-16">
-        <h1 className="max-w-[17ch] text-[2.5rem] leading-[1.02] font-bold tracking-[-0.032em] text-balance sm:text-[3.25rem] lg:text-[4rem]">
+        <h1 className="max-w-[17ch] text-[2.5rem] leading-[1.02] font-bold tracking-[-0.032em] text-balance text-paper sm:text-[3.25rem] lg:text-[4rem]">
           Give to the causes you'd actually choose.
         </h1>
-        <p className="mt-4 flex items-center gap-2 text-[0.9375rem] font-semibold text-forest-deep">
-          <BadgeCheck className="size-5 shrink-0 text-forest" strokeWidth={1.75} aria-hidden />
+        <p className="mt-4 flex items-center gap-2 text-[0.9375rem] font-semibold text-paper/90">
+          <BadgeCheck className="size-5 shrink-0 text-paper" strokeWidth={1.75} aria-hidden />
           Every charity here has passed an independent audit of its books.
         </p>
       </div>
@@ -252,7 +253,7 @@ function Hero({ live }: { live: Live }) {
           <div className="order-2 lg:order-1">
             <span
               aria-hidden
-              className="absolute left-[12px] w-[24px] border-t-2 border-forest sm:left-[20px] sm:w-[36px] lg:left-[32px] lg:w-[64px]"
+              className="absolute left-[12px] w-[24px] border-t-2 border-paper/60 sm:left-[20px] sm:w-[36px] lg:left-[32px] lg:w-[64px]"
               style={{ top: lineTop - 1 }}
             />
             <DashboardPreview rowRef={rowRef} />
@@ -323,26 +324,6 @@ function liveCounters(list: CharityDetail[] | null) {
   ]
 }
 
-/**
- * The soft green-and-blue photo behind the nav, headline and dashboard: it is
- * what the liquid glass refracts. A solid paper veil keeps it soft and keeps
- * the headline legible; money stays on the solid dashboard panel above it.
- */
-function HeroBackdrop() {
-  const p = photos.backdrop
-  return (
-    <div id="hero-backdrop" aria-hidden className="pointer-events-none absolute inset-x-0 -top-16 bottom-0 overflow-hidden">
-      <img
-        src={photoUrl(p.src, 2400, 1400)}
-        alt=""
-        fetchPriority="high"
-        className="absolute inset-0 size-full scale-110 object-cover object-[30%_40%] blur-[7px] saturate-[0.85]"
-      />
-      <div className="absolute inset-0 bg-paper/[0.7]" />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-forest/35" />
-    </div>
-  )
-}
 
 function CausePicker({ className }: { className?: string }) {
   const [picked, setPicked] = useState<string[]>([])
@@ -395,7 +376,7 @@ function DashboardPreview({ rowRef }: { rowRef: RefObject<HTMLDivElement | null>
   return (
     <figure>
       <div className="mb-2 flex flex-wrap items-center gap-1.5" role="group" aria-labelledby="sam-filter-label">
-        <span id="sam-filter-label" className="mr-1 text-[0.8125rem] font-semibold text-ink">
+        <span id="sam-filter-label" className="mr-1 text-[0.8125rem] font-semibold text-paper">
           Filter {donor.name}'s matches
         </span>
         {donor.filters.map((f) => {

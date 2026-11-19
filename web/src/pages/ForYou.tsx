@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { ArrowRight, Compass, PencilLine, SlidersHorizontal } from "lucide-react"
 
 import { CharityRow } from "@/components/CharityRow"
+import { causePhoto, FigureSlab } from "@/components/GlassHero"
 import { Bone, CharityRowSkeleton } from "@/components/Skeleton"
 import { PageFrame } from "@/components/Glass"
 import { enterFade, glassChip, glassPanel, refract, solidButton } from "@/lib/glass"
@@ -53,10 +54,29 @@ export default function ForYou() {
   const suggestions = useMemo(() => (list && prefs ? suggestCharities(list, prefs) : null), [list, prefs])
   const query = useMemo(() => (prefs ? preferencesQuery(prefs) : undefined), [prefs])
   const yourCauses = prefs && prefs.causes.length > 0
+  const best = suggestions?.fits[0] ?? null
 
   return (
     <PageFrame
       title={justFinished ? "Your suggestions are ready" : "For you"}
+      photo={causePhoto(prefs?.causes[0])}
+      aside={
+        <FigureSlab
+          label="Your best fit"
+          value={best?.score ?? (suggestions ? "–" : "–")}
+          unit={best?.score != null ? "%" : undefined}
+          spoken={best?.score != null ? `${best.score} percent fit` : undefined}
+          sub={best ? best.charity.name : suggestions ? "Pick causes for a closer fit" : "Ranking charities…"}
+          ruler={best?.score != null ? { value: best.score, ends: ["0%", "100%"] } : undefined}
+          footer={
+            best ? (
+              <a href={best.charity.href} className="font-semibold text-paper underline decoration-paper/40 hover:decoration-paper">
+                See where the money goes
+              </a>
+            ) : null
+          }
+        />
+      }
       intro="Every charity, ranked by how well it fits your answers. Nothing is hidden."
       below={
         prefs ? (

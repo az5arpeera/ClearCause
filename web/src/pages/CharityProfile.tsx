@@ -1,10 +1,10 @@
 import { useEffect, useId, useMemo, useState, type FormEvent, type ReactNode } from "react"
-import { ArrowRight, BadgeCheck, Check, CircleDashed, ExternalLink, Minus } from "lucide-react"
+import { ArrowRight, Check, CircleDashed, ExternalLink, Minus } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { FloatingDonate } from "@/components/FloatingDonate"
-import { PageBackdrop } from "@/components/Glass"
-import { choiceButton, choiceOff, choiceOn, enterFade, glassChip, refract, solidButton } from "@/lib/glass"
+import { GlassHero } from "@/components/GlassHero"
+import { choiceButton, choiceOff, choiceOn, enterFade, solidButton } from "@/lib/glass"
 import { Bone } from "@/components/Skeleton"
 import { SiteHeader } from "@/components/SiteHeader"
 import { stateName } from "@/data/us-states"
@@ -48,7 +48,6 @@ export default function CharityProfile({ id }: { id: string }) {
 
   return (
     <div className="relative isolate min-h-svh overflow-x-clip bg-paper text-ink">
-      <PageBackdrop />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:bg-paper focus:px-3 focus:py-2"
@@ -141,9 +140,8 @@ function Profile({ charity }: { charity: CharityDetail }) {
   return (
     <>
       {sample ? <SampleNotice name={charity.name} /> : null}
+      <GlassHero charity={charity} year={latest} parts={parts} hasPrefs={hasPrefs} hasPrograms={Boolean(extras)} />
       <main id="main" className={cn("mx-auto max-w-[76rem] px-4 sm:px-6 lg:px-10", enterFade)}>
-        <ProfileHeader charity={charity} hasPrefs={hasPrefs} hasPrograms={Boolean(extras)} />
-
         <div className="grid gap-x-12 lg:grid-cols-[minmax(0,1fr)_21rem] xl:gap-x-16">
           {latest && parts ? <Lead charity={charity} year={latest} parts={parts} /> : <NoFigures charity={charity} year={latest} />}
           <aside id="give" className="mt-10 scroll-mt-24 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-6 lg:row-start-1 lg:mt-0 lg:self-start">
@@ -182,97 +180,7 @@ function SampleNotice({ name }: { name: string }) {
   )
 }
 
-function ProfileHeader({
-  charity,
-  hasPrefs,
-  hasPrograms,
-}: {
-  charity: CharityDetail
-  hasPrefs: boolean
-  hasPrograms: boolean
-}) {
-  const contents: [string, string][] = [
-    ["Where the money went", "#money"],
-    [hasPrefs ? "Why it matched you" : "How it fits you", "#match"],
-    ["Where the figures come from", "#sources"],
-    ...(hasPrograms ? ([["Programs", "#programs"]] as [string, string][]) : []),
-  ]
-  const back = hasPrefs ? "/for-you" : "/explore"
-  const meta = [
-    charity.causes.map((c) => causeLabel[c]).join(", "),
-    charity.place,
-    charity.annualBudgetUsd != null ? `${compactUsd(charity.annualBudgetUsd)} a year` : null,
-  ].filter(Boolean)
 
-  return (
-    <header className="pt-6 pb-8 md:pt-8 md:pb-10 lg:pt-10">
-      <nav aria-label="Breadcrumb" className="text-sm text-ink-2">
-        <a href={back} className="underline decoration-rule hover:decoration-ink-2">
-          {hasPrefs ? "For you" : "Explore"}
-        </a>
-        <span aria-hidden className="px-2 text-ink-3">
-          /
-        </span>
-        <span aria-current="page">{charity.name}</span>
-      </nav>
-
-      <div className="mt-5 flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-10">
-        <div>
-          <h1 className="text-[2.125rem] leading-[1.05] font-bold tracking-[-0.025em] text-balance sm:text-[2.75rem]">
-            {charity.name}
-          </h1>
-          <p className="mt-3 text-[0.9375rem] text-ink-2">
-            {meta.map((m, i) => (
-              <span key={i}>
-                {i > 0 ? <Dot /> : null}
-                {m}
-              </span>
-            ))}
-          </p>
-        </div>
-        <dl className="flex shrink-0 flex-col gap-2 border-t-2 border-forest pt-3 text-sm leading-snug md:min-w-60">
-          {charity.isPartner ? (
-            <div className="flex items-center gap-2.5">
-              <BadgeCheck className="size-5 text-forest" strokeWidth={1.75} aria-hidden />
-              <dt className="sr-only">Status</dt>
-              <dd className="font-semibold text-forest-deep">Vetted partner</dd>
-            </div>
-          ) : null}
-          <div className="figures flex items-baseline gap-2">
-            <dt className="text-ink-2">Transparency</dt>
-            <dd className="font-semibold">
-              {charity.transparencyScore != null ? `${charity.transparencyScore} / 100` : "Not scored yet"}
-            </dd>
-          </div>
-        </dl>
-      </div>
-
-      {charity.description ? (
-        <p className="mt-6 max-w-[62ch] font-serif text-[1.0625rem] leading-[1.6] text-ink-2">{charity.description}</p>
-      ) : null}
-
-      <nav aria-label="On this page" className="mt-8">
-        <ul className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 whitespace-nowrap [scrollbar-width:none]">
-          {contents.map(([label, href]) => (
-            <li key={href}>
-              <a href={href} className={glassChip} {...refract}>
-                {label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </header>
-  )
-}
-
-function Dot() {
-  return (
-    <span aria-hidden className="px-1 text-ink-3">
-      ·
-    </span>
-  )
-}
 
 function SectionOpener({ id, title, children }: { id: string; title: string; children?: ReactNode }) {
   return (

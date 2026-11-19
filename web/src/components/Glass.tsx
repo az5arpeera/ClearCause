@@ -1,47 +1,70 @@
 import type { ReactNode } from "react"
 
+import { SiteFooter } from "@/components/SiteFooter"
 import { SiteHeader } from "@/components/SiteHeader"
 import { photos, photoUrl } from "@/data/sample-landing"
 import { cn } from "@/lib/utils"
-import { SiteFooter } from "@/components/SiteFooter"
+
+export type PhotoKey = keyof typeof photos
 
 /**
- * The soft green-and-blue photo the glass refracts, the same one as the
- * landing hero. `band` sits behind the header and page intro; `full` covers
- * the whole page for short form pages (quiz, sign in).
+ * The vivid ground every page opens on: a photograph under a deep forest
+ * wash with a lagoon glow, a little film grain, and (in a band) an eased fade
+ * into the paper below so it never ends on a hard edge. The colours live in
+ * `.vivid-hero` in index.css. Put it inside an element with `vivid-hero`.
+ *
+ * `fade`: "long" for heroes with a slab (charity page), "short" for page
+ * title bands, "none" for full-page grounds.
  */
-/**
- * The band fades out on an eased curve. A straight-line fade that stops at
- * flat paper leaves a visible crease (a Mach band) where it ends; easing the
- * last stretch towards zero hides the join.
- */
-const bandFade =
-  "linear-gradient(to bottom, #000 0%, #000 45%, rgb(0 0 0 / 0.9) 58%, rgb(0 0 0 / 0.7) 68%, " +
-  "rgb(0 0 0 / 0.45) 78%, rgb(0 0 0 / 0.22) 87%, rgb(0 0 0 / 0.07) 94%, transparent 100%)"
-
-export function PageBackdrop({ size = "band" }: { size?: "band" | "full" }) {
-  const p = photos.backdrop
+export function VividGround({
+  photo = "backdrop",
+  id,
+  fade = "short",
+  className,
+}: {
+  photo?: PhotoKey
+  id?: string
+  fade?: "long" | "short" | "none"
+  className?: string
+}) {
+  const p = photos[photo] ?? photos.backdrop
   return (
     <div
-      id="page-backdrop"
+      id={id}
       aria-hidden
       className={cn(
-        "pointer-events-none overflow-hidden",
-        size === "full" ? "fixed inset-0 -z-10" : "absolute inset-x-0 top-0 -z-10 h-[30rem] sm:h-[26rem]",
+        "pointer-events-none absolute inset-0 -z-10 overflow-hidden",
+        fade !== "none" && "vivid-ground",
+        fade === "short" && "vivid-ground-short",
+        className,
       )}
-      style={size === "band" ? { maskImage: bandFade, WebkitMaskImage: bandFade } : undefined}
     >
       <img
-        src={photoUrl(p.src, 2400, 1400)}
+        src={photoUrl(p.src, 2000, 1100)}
         alt=""
-        className="absolute inset-0 size-full scale-110 object-cover object-[30%_40%] blur-[7px] saturate-[0.85]"
+        className="absolute inset-0 size-full scale-105 object-cover blur-[3px] saturate-[1.15]"
       />
-      <div className="absolute inset-0 bg-paper/[0.7]" />
+      <div className="vivid-wash absolute inset-0" />
+      <div className="vivid-grain absolute inset-0" />
     </div>
   )
 }
 
-/** Header + backdrop + page title and intro: the top of every app page. */
+/** The whole-page vivid ground for short form pages (quiz, sign in). */
+export function PageBackdrop({ photo }: { photo?: PhotoKey } = {}) {
+  return (
+    <div aria-hidden className="vivid-hero pointer-events-none fixed inset-0 -z-10">
+      <VividGround id="page-backdrop" photo={photo} fade="none" />
+    </div>
+  )
+}
+
+/**
+ * Header + vivid title band + page body: the top of every app page.
+ * `band` pages open on a vivid band that fades into the paper body;
+ * `full` pages (forms) sit on the vivid ground the whole way down.
+ * `aside` puts a glass slab beside the title (one headline figure).
+ */
 export function PageFrame({
   title,
   intro,
@@ -49,31 +72,61 @@ export function PageFrame({
   width = "wide",
   children,
   below,
+  aside,
+  photo,
 }: {
   title: ReactNode
   intro?: ReactNode
   backdrop?: "band" | "full"
   width?: "wide" | "narrow"
-  /** Sits right under the intro, still over the photo (e.g. glass chips). */
+  /** Sits right under the intro, on the vivid band (e.g. glass chips). */
   below?: ReactNode
+  /** A glass slab beside the title, on wide band pages. */
+  aside?: ReactNode
+  photo?: PhotoKey
   children: ReactNode
 }) {
+  const widthClass = width === "wide" ? "max-w-[76rem]" : "max-w-3xl"
+  const heading = (
+    <>
+      <h1 className="text-[2.25rem] leading-[1.04] font-bold tracking-[-0.03em] text-balance text-paper sm:text-[3rem]">{title}</h1>
+      {intro ? <p className="mt-4 max-w-[58ch] font-serif text-lg leading-[1.6] text-paper/85">{intro}</p> : null}
+      {below ? <div className="mt-7">{below}</div> : null}
+    </>
+  )
+
   return (
     <div className="relative isolate min-h-svh overflow-x-clip bg-paper text-ink">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-4 focus:z-50 focus:bg-paper focus:px-3 focus:py-2">
         Skip to content
       </a>
-      <PageBackdrop size={backdrop} />
+      {backdrop === "full" ? <PageBackdrop photo={photo} /> : null}
       <SiteHeader />
-      <main
-        id="main"
-        className={cn("mx-auto px-4 pt-10 pb-24 sm:px-6 lg:px-10", width === "wide" ? "max-w-[76rem]" : "max-w-3xl")}
-      >
-        <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-[2.75rem]">{title}</h1>
-        {intro ? <p className="mt-3 max-w-[62ch] font-serif text-lg text-ink-2">{intro}</p> : null}
-        {below ? <div className="mt-6">{below}</div> : null}
-        {children}
-      </main>
+      {backdrop === "band" ? (
+        <>
+          <section className="vivid-hero relative isolate overflow-hidden">
+            <VividGround id="page-backdrop" photo={photo} fade="short" />
+            <div
+              className={cn(
+                "mx-auto grid grid-cols-[minmax(0,1fr)] items-center gap-10 px-4 pt-10 pb-24 sm:px-6 md:pt-12 md:pb-28 lg:px-10 lg:pt-14 lg:pb-32",
+                widthClass,
+                aside && "lg:grid-cols-[minmax(0,1fr)_21rem] lg:gap-16",
+              )}
+            >
+              <div>{heading}</div>
+              {aside}
+            </div>
+          </section>
+          <main id="main" className={cn("mx-auto px-4 pb-24 sm:px-6 lg:px-10", widthClass)}>
+            {children}
+          </main>
+        </>
+      ) : (
+        <main id="main" className={cn("mx-auto px-4 pt-10 pb-24 sm:px-6 lg:px-10", widthClass)}>
+          {heading}
+          {children}
+        </main>
+      )}
       <SiteFooter />
     </div>
   )

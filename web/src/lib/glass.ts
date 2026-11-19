@@ -32,3 +32,6 @@ export const fieldInput =
 
 /** Content that replaces a loading placeholder fades in instead of popping. */
 export const enterFade = "transition-opacity duration-200 ease-(--ease-out) starting:opacity-0"
+
+/** Light thick glass for a form or card that sits on a vivid ground. */
+export const glassCard = "glass-card"

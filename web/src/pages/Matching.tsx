@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowRight } from "lucide-react"
 
 import { PageFrame } from "@/components/Glass"
-import { fieldInput, glassPanel, solidButton } from "@/lib/glass"
+import { fieldInput, glassCard, solidButton } from "@/lib/glass"
 import { causes, type CauseId } from "@/data/causes"
 import { usStates } from "@/data/us-states"
 import { useAuth } from "@/lib/auth"
@@ -36,7 +36,7 @@ export default function Quiz() {
   if (!ready) {
     return (
       <QuizLayout title="Your giving preferences">
-        <p className="mt-3 font-serif text-lg text-ink-2">One moment.</p>
+        <p className="mt-4 max-w-[58ch] font-serif text-lg leading-[1.6] text-paper/85">One moment.</p>
       </QuizLayout>
     )
   }
@@ -68,13 +68,13 @@ export default function Quiz() {
 
   return (
     <QuizLayout title={editing ? "Edit your giving preferences" : "Tell us what you care about"}>
-      <p className="mt-3 font-serif text-lg text-ink-2">
+      <p className="mt-4 max-w-[58ch] font-serif text-lg leading-[1.6] text-paper/85">
         {editing
           ? "Change any answer and For You re-ranks every charity."
           : "Five quick questions. We use them to suggest charities on your For You page. Nothing is hidden from you; your answers only change the order."}
         {user ? " Your answers are saved to your account." : " They're kept in this browser, and move to your account if you sign up."}
       </p>
-      <form onSubmit={onSubmit} className={`${glassPanel} mt-8 space-y-7 px-5 py-6 sm:px-8 sm:py-8`} data-refract="0.4" data-refract-source="#page-backdrop">
+      <form onSubmit={onSubmit} className={`${glassCard} mt-8 space-y-7 px-5 py-6 sm:px-8 sm:py-8`}>
         <fieldset>
           <legend className={sectionTitle}>What causes matter to you?</legend>
           <p className="mt-1 text-sm text-ink-2">Choose as many as you like.</p>
@@ -160,7 +160,7 @@ export function LegacyMatches() {
   }, [user, loading])
   return (
     <QuizLayout title="Taking you to For You…">
-      <p className="mt-3 font-serif text-lg text-ink-2">One moment.</p>
+      <p className="mt-4 max-w-[58ch] font-serif text-lg leading-[1.6] text-paper/85">One moment.</p>
     </QuizLayout>
   )
 }
