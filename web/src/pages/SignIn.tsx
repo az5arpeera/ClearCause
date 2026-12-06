@@ -1,7 +1,9 @@
-import { useState, type FormEvent } from "react"
-import { ArrowLeft } from "lucide-react"
+import { useEffect, useState, type FormEvent } from "react"
+import { ArrowLeft, LockKeyhole, MonitorSmartphone, UserRound } from "lucide-react"
 
 import { PageBackdrop } from "@/components/Glass"
+import { FigureSlab } from "@/components/GlassHero"
+import { fetchVettedCharityDetails } from "@/lib/db"
 import { SiteHeader } from "@/components/SiteHeader"
 import { useAuth } from "@/lib/auth"
 import { SiteFooter } from "@/components/SiteFooter"
@@ -66,7 +68,9 @@ export default function SignIn() {
       <SiteHeader />
 
       <main id="main" className="mx-auto w-full max-w-[76rem] flex-1 px-4 pt-[calc(var(--topbar)+3rem)] pb-16 sm:px-6 lg:px-10 lg:pt-[calc(var(--topbar)+5rem)] lg:pb-24">
-        <div className="glass-card max-w-[26rem] p-6 sm:p-8">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-20">
+        <SignInPitch />
+        <div className="glass-card order-1 mx-auto w-full max-w-[26rem] p-6 sm:p-8 lg:order-2">
           <h1 className="text-[2rem] leading-tight font-bold tracking-[-0.02em] text-balance">
             {mode === "signin" ? "Sign in to Clear Cause" : "Create your account"}
           </h1>
@@ -182,9 +186,72 @@ export default function SignIn() {
             Back to Clear Cause
           </a>
         </div>
+        </div>
       </main>
       <SiteFooter />
     </div>
+  )
+}
+
+const reasons = [
+  { icon: MonitorSmartphone, title: "Your answers on every device", body: "Take the quiz once and your For You picks follow you." },
+  { icon: UserRound, title: "A profile that's yours", body: "Add a photo and the name you want shown." },
+  { icon: LockKeyhole, title: "Save a card when donations open", body: "Stored by Stripe, our payment processor. We never see your card number." },
+]
+
+/** The left column: why an account is worth it, and one live figure. */
+function SignInPitch() {
+  const [median, setMedian] = useState<number | null | undefined>(undefined)
+
+  useEffect(() => {
+    let active = true
+    fetchVettedCharityDetails()
+      .then((list) => {
+        const pcts = list.flatMap((c) => (c.directPct != null ? [c.directPct] : [])).sort((a, b) => a - b)
+        // Same median as the home page's counter, so the two always agree.
+        const mid = pcts.length
+          ? pcts.length % 2
+            ? pcts[(pcts.length - 1) / 2]
+            : Math.round((pcts[pcts.length / 2 - 1] + pcts[pcts.length / 2]) / 2)
+          : null
+        if (active) setMedian(mid)
+      })
+      .catch(() => active && setMedian(null))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  return (
+    <section aria-labelledby="pitch-title" className="order-2 text-paper lg:order-1">
+      <h2 id="pitch-title" className="max-w-[14ch] text-[2.25rem] leading-[1.04] font-bold tracking-[-0.03em] text-balance sm:text-[3rem]">
+        Your giving, in one place.
+      </h2>
+      <ul className="mt-8 grid max-w-[30rem] gap-5">
+        {reasons.map(({ icon: Icon, title, body }) => (
+          <li key={title} className="flex gap-4">
+            <span className="grid size-11 shrink-0 place-items-center rounded-[14px] bg-paper/12 shadow-[inset_0_1px_0_rgb(255_255_255/0.35),inset_0_0_0_1px_rgb(255_255_255/0.14)]">
+              <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div>
+              <p className="font-semibold">{title}</p>
+              <p className="mt-0.5 text-[0.9375rem] leading-relaxed text-paper/75">{body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {median !== null ? (
+        <FigureSlab
+          className="mt-10 lg:mx-0"
+          label="Across charities on Clear Cause"
+          value={median ?? "–"}
+          unit={median != null ? "¢" : undefined}
+          spoken={median != null ? `${median} cents` : "loading"}
+          sub="of every $1 reaches programs, at the median"
+          ruler={median != null ? { value: median, ends: ["0¢", "$1"] } : undefined}
+        />
+      ) : null}
+    </section>
   )
 }
 
