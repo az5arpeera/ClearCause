@@ -6,7 +6,7 @@ import { photos } from "@/data/sample-landing"
 const columns: [string, [string, string][]][] = [
   ["Give", [["Explore charities", "/explore"], ["For you", "/for-you"], ["Take the quiz", "/quiz"]]],
   ["Clear Cause", [["About", "/about"], ["Contact", "/contact"], ["Your profile", "/profile"]]],
-  ["Nonprofits", [["Become a partner", "/partners"], ["A sample charity page", "/charity/northside"]]],
+  ["Nonprofits", [["Become a partner", "/partners"]]],
 ]
 
 const photoCredits = Array.from(new Set(Object.values(photos).map((p) => p.credit))).join(", ")

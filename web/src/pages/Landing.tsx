@@ -244,7 +244,7 @@ function Hero({ live }: { live: Live }) {
         </h1>
         <p className="mt-4 flex items-center gap-2 text-[0.9375rem] font-semibold text-paper/90">
           <BadgeCheck className="size-5 shrink-0 text-paper" strokeWidth={1.75} aria-hidden />
-          Every charity here has passed an independent audit of its books.
+          Every figure links to the filing it came from.
         </p>
       </div>
 
@@ -504,9 +504,17 @@ function SectionHead({
 }
 
 function WhereTheMoneyGoes({ live }: { live: Live }) {
+  // Prefer a charity whose statement breaks spending out (programs vs
+  // overhead); otherwise feature the most recent filing and show its totals.
+  const withFigures = live.list?.filter((c) => c.financials.length) ?? []
+  const withSplit = withFigures.filter((c) => spendingParts(c.financials[0]))
   const featured =
-    live.list?.find((c) => c.id === NORTHSIDE_ID && c.financials.length) ??
-    live.list?.filter((c) => c.financials.length).sort((a, b) => (b.transparencyScore ?? 0) - (a.transparencyScore ?? 0))[0]
+    withSplit.find((c) => c.id === NORTHSIDE_ID) ??
+    withSplit.slice().sort((a, b) => (b.transparencyScore ?? 0) - (a.transparencyScore ?? 0))[0] ??
+    withFigures
+      .filter((c) => c.financials[0].totalExpenses != null)
+      .slice()
+      .sort((a, b) => b.financials[0].fiscalYear - a.financials[0].fiscalYear || (b.financials[0].totalExpenses ?? 0) - (a.financials[0].totalExpenses ?? 0))[0]
   const year = featured?.financials[0]
   const parts: SpendPart[] | null = year ? spendingParts(year) : null
   const programsPart = parts?.[0]
@@ -517,9 +525,11 @@ function WhereTheMoneyGoes({ live }: { live: Live }) {
 
   return (
     <OnTrail id="money" labelledBy="money-title" className="py-16 lg:py-24">
-      <SectionHead id="money-title" title={`Follow $1.00 into ${name}`}>
+      <SectionHead id="money-title" title={featured && year && !parts ? `${name}, from its own filing` : `Follow $1.00 into ${name}`}>
         {featured && year
-          ? `${featured.name}${featured.place ? `, in ${featured.place},` : ""} filed figures for fiscal ${year.fiscalYear}. Here's where each dollar went.`
+          ? `${featured.name}${featured.place ? `, in ${featured.place},` : ""} filed figures for fiscal ${year.fiscalYear}. ${
+              parts ? "Here's where each dollar went." : "Its filing reports totals; the split between programs and overhead isn't broken out yet."
+            }`
           : live.error
             ? "The latest statement didn't load. Refresh to try again."
             : "Reading the latest statement from the database…"}
@@ -606,6 +616,27 @@ function WhereTheMoneyGoes({ live }: { live: Live }) {
               </a>
             </figcaption>
           </figure>
+        </div>
+      ) : featured && year ? (
+        <div data-money className="mt-10">
+          <dl className="figures grid max-w-[44rem] gap-x-12 gap-y-6 sm:grid-cols-2">
+            {year.totalRevenue != null ? (
+              <div className="border-t-2 border-ink pt-3">
+                <dt className="text-sm text-ink-2">Took in</dt>
+                <dd className="mt-1 text-[2.5rem] leading-none font-bold tracking-[-0.02em]">{whole.format(year.totalRevenue)}</dd>
+              </div>
+            ) : null}
+            {year.totalExpenses != null ? (
+              <div className="border-t-2 border-ink pt-3">
+                <dt className="text-sm text-ink-2">Spent</dt>
+                <dd className="mt-1 text-[2.5rem] leading-none font-bold tracking-[-0.02em]">{whole.format(year.totalExpenses)}</dd>
+              </div>
+            ) : null}
+          </dl>
+          <a href={featured.href} className="mt-6 inline-flex items-center gap-1 font-medium text-forest underline decoration-forest/40 hover:decoration-forest">
+            See {name}'s page and its filing
+            <ArrowRight className="size-3.5" aria-hidden />
+          </a>
         </div>
       ) : null}
     </OnTrail>
@@ -772,9 +803,9 @@ function VerifiedPartners() {
           <Seal className="size-44 lg:size-56" />
         </div>
         <div>
-          <SectionHead noStop id="partners-title" title="Every partner passes an independent audit">
-            Before a charity is listed, a CPA firm audits its books. Partners that pass are listed free, so a tool library
-            with a $142K budget stands on the same footing as a national charity.
+          <SectionHead noStop id="partners-title" title="Partners will pass an independent audit">
+            When partner applications open, a CPA firm will audit each applicant’s books. Partners that pass are listed
+            free, so a tool library with a $142K budget stands on the same footing as a national charity.
           </SectionHead>
 
           <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
