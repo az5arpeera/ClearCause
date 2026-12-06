@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from "react"
 import { Sparkles, SlidersHorizontal, X } from "lucide-react"
 
 import { CharityRow } from "@/components/CharityRow"
+import { FigureSlab } from "@/components/GlassHero"
 import { CharityRowSkeleton } from "@/components/Skeleton"
 import { PageFrame } from "@/components/Glass"
 import { enterFade, fieldInput, glassChip, glassPanel, refract } from "@/lib/glass"
@@ -162,6 +163,21 @@ export default function Explore() {
     <PageFrame
       title="Explore charities"
       intro="Every vetted charity. Filter on the left, or click a slice of the chart."
+      aside={
+        <FigureSlab
+          label="On Clear Cause now"
+          value={list ? all.length : "–"}
+          spoken={list ? `${all.length} vetted charities` : "loading"}
+          sub="vetted charities to explore"
+          footer={
+            list ? (
+              <span className="figures">
+                {states.length} {states.length === 1 ? "state" : "states"} · {new Set(all.flatMap((c) => c.causes)).size} causes
+              </span>
+            ) : null
+          }
+        />
+      }
       below={
         <nav aria-label="Ways to browse" className="flex flex-wrap gap-2">
           <a href={quizDone ? "/for-you" : "/quiz"} className={glassChip} {...refract}>

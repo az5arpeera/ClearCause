@@ -1,8 +1,10 @@
+import { useEffect, useRef, useState } from "react"
+import { Menu, X } from "lucide-react"
+
 import { AuthControl } from "@/components/AuthControl"
 import { Logo } from "@/components/Logo"
 import { useLiquidGlass } from "@/lib/liquid-glass"
 import { hasCompletedQuiz } from "@/lib/preferences"
-import { cn } from "@/lib/utils"
 
 export type NavLink = { label: string; href: string }
 
@@ -15,55 +17,109 @@ const appLinks: NavLink[] = [
 ]
 
 /**
- * The one top bar: forest liquid glass, every link a nav bubble, the page's
- * main action as the solid bubble, and the account control at the end.
- * On phones the links move to a second row (`mobileRow`) or are dropped.
+ * The top bar: a floating capsule of forest glass, inset from the edges so
+ * the page's vivid ground shows around and through it. The links sit in one
+ * recessed track with a glass bead on the current page. On phones the links
+ * fold into a menu sheet. It takes no height of its own: every page leaves
+ * `--topbar` of room at its top (see index.css).
  */
 export function SiteHeader({
   links = appLinks,
   primary,
-  mobileRow = true,
 }: {
   links?: NavLink[]
   primary?: NavLink | null
+  /** Kept for older callers; phones now use the menu sheet. */
   mobileRow?: boolean
 }) {
   useLiquidGlass()
+  const [open, setOpen] = useState(false)
+  const menuButton = useRef<HTMLButtonElement>(null)
   // Until the donor has taken the one-time quiz, it's the page's main action.
   const main = primary !== undefined ? primary : hasCompletedQuiz() ? null : { label: "Take the quiz", href: "/quiz" }
   const path = typeof window === "undefined" ? "" : window.location.pathname.replace(/\/+$/, "") || "/"
   const isCurrent = (href: string) => !href.startsWith("#") && href === path
 
+  // Escape closes the sheet and hands focus back to the button.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false)
+        menuButton.current?.focus()
+      }
+    }
+    document.addEventListener("keydown", onKey)
+    return () => document.removeEventListener("keydown", onKey)
+  }, [open])
+
   return (
-    <header className="lg lg-forest lg-text sticky top-0 z-40" data-refract="0.8" data-refract-bezel="10">
-      <div className="mx-auto flex max-w-none flex-wrap items-center gap-x-6 px-4 sm:h-16 sm:flex-nowrap sm:px-6 lg:px-10">
-        <Logo className="h-16" />
-        <nav
-          aria-label="Primary"
-          className={cn(
-            mobileRow
-              ? "order-last -mx-4 h-14 w-[calc(100%+2rem)] overflow-x-auto border-t border-paper/15 px-4 [scrollbar-width:none] sm:order-none sm:mx-0 sm:h-full sm:w-auto sm:overflow-visible sm:border-t-0 sm:px-0"
-              : "hidden h-full md:block",
-          )}
+    <header className="sticky top-0 z-40 h-0">
+      <div className="absolute inset-x-0 top-0 px-3 pt-3 sm:px-4 lg:px-6">
+        <div
+          className="lg lg-forest lg-text topbar mx-auto flex h-14 max-w-[80rem] items-center gap-3 rounded-[18px] pr-2 pl-3.5 sm:gap-6 sm:pl-4"
+          data-refract="0.8"
+          data-refract-bezel="14"
         >
-          <ul className="flex h-full items-center gap-1.5">
-            {links.map((l) => (
-              <li key={l.href}>
-                <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined} className="nav-bubble">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <div className="ml-auto flex items-center gap-1.5">
-          {main && !isCurrent(main.href) ? (
-            <a href={main.href} className="nav-bubble nav-bubble-primary hidden sm:inline-flex">
-              {main.label}
-            </a>
-          ) : null}
-          <AuthControl />
+          <Logo className="h-14" />
+
+          <nav aria-label="Primary" className="hidden md:block">
+            <ul className="topbar-track flex items-center gap-0.5 rounded-[13px] p-1">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined} className="topbar-link">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="ml-auto flex items-center gap-1.5">
+            {main && !isCurrent(main.href) ? (
+              <a href={main.href} className="topbar-cta hidden sm:inline-flex">
+                {main.label}
+              </a>
+            ) : null}
+            <AuthControl />
+            <button
+              ref={menuButton}
+              type="button"
+              className="topbar-menu md:hidden"
+              aria-expanded={open}
+              aria-controls="topbar-sheet"
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => setOpen((v) => !v)}
+            >
+              {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            </button>
+          </div>
         </div>
+
+        {open ? (
+          <nav
+            id="topbar-sheet"
+            aria-label="Primary"
+            className="lg lg-forest lg-text topbar topbar-sheet mx-auto mt-2 max-w-[80rem] rounded-[18px] p-2 md:hidden"
+          >
+            <ul className="grid gap-1">
+              {links.map((l) => (
+                <li key={l.href}>
+                  <a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined} className="topbar-link w-full justify-start">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+              {main && !isCurrent(main.href) ? (
+                <li className="pt-1">
+                  <a href={main.href} className="topbar-cta w-full justify-center">
+                    {main.label}
+                  </a>
+                </li>
+              ) : null}
+            </ul>
+          </nav>
+        ) : null}
       </div>
     </header>
   )

@@ -56,6 +56,9 @@
 }
 
 :root {
+  /* Room every page leaves at its top for the floating top bar
+     (12px inset + 56px capsule + 12px air). */
+  --topbar: 5rem;
   /* One strong ease-out for every press and entrance. */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   /* Ground: warm paper, like an annual report's uncoated stock */
@@ -262,7 +265,8 @@
     background: linear-gradient(135deg, var(--lg-rim-a) 0%, var(--lg-rim-b) 45%, var(--lg-rim-c) 100%);
     -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
     -webkit-mask-composite: xor;
-    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
   }
 
   /* While refraction.js bends the backdrop, thin the tint so the bend shows.
@@ -404,5 +408,397 @@
   }
   .nav-bubble-primary:hover {
     background-color: var(--forest-soft);
+  }
+}
+
+/* ============================================================================
+   Vivid hero (prototype): a deep, warm ground with one thick glass slab.
+   The slab carries a single headline figure; statements stay on paper.
+   ========================================================================== */
+@layer components {
+  /* The hero's light, in one place. Lagoon: aqua behind the slab, a deep
+     blue low light. Swap these to retint the whole hero. */
+  .vivid-hero {
+    --glow: oklch(0.82 0.12 198 / 0.78);
+    --glow-edge: oklch(0.66 0.12 215 / 0.32);
+    --low: oklch(0.55 0.11 245 / 0.5);
+    --tint: 225 245 248;
+    --figure-glow: 160 230 240;
+  }
+  /* The hero's ground fades into the paper below on an eased curve, over a
+     fixed height that matches the room under the content (pb-32 / md:pb-40 /
+     lg:pb-44), so the fade never reaches the text or the glass. */
+  .vivid-ground {
+    --fade: 8rem;
+    --fade-mask: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--fade)),
+      rgb(0 0 0 / 0.86) calc(100% - var(--fade) * 0.82),
+      rgb(0 0 0 / 0.62) calc(100% - var(--fade) * 0.62),
+      rgb(0 0 0 / 0.36) calc(100% - var(--fade) * 0.4),
+      rgb(0 0 0 / 0.14) calc(100% - var(--fade) * 0.18),
+      transparent 100%
+    );
+    -webkit-mask-image: var(--fade-mask);
+    mask-image: var(--fade-mask);
+  }
+  @media (width >= 48rem) {
+    .vivid-ground {
+      --fade: 10rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .vivid-ground {
+      --fade: 11rem;
+    }
+  }
+  /* Title bands: a shorter fade over the room under the title (pb-24 /
+     md:pb-28 / lg:pb-32). */
+  .vivid-ground-short {
+    --fade: 6rem;
+  }
+  @media (width >= 48rem) {
+    .vivid-ground-short {
+      --fade: 7rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .vivid-ground-short {
+      --fade: 8rem;
+    }
+  }
+
+  /* Paper-glass chips that sit on a vivid band turn smoky, with paper labels,
+     so every page's chip row reads on the dark ground without page changes. */
+  .vivid-hero .lg.lg-paper:not(.lg-selected) {
+    --lg-fill: rgb(255 255 255 / 0.12);
+    --lg-refract: rgb(255 255 255 / 0.1);
+    --lg-thick: rgb(20 50 36 / 0.85);
+    --lg-rim: rgb(255 255 255 / 0.45);
+    --lg-rim-2: rgb(255 255 255 / 0.14);
+    --lg-rim-a: rgb(255 255 255 / 0.7);
+    --lg-rim-b: rgb(255 255 255 / 0.08);
+    --lg-rim-c: rgb(255 255 255 / 0.35);
+    --lg-sheen: 0.12;
+    --lg-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+    background-color: var(--lg-fill);
+    color: var(--paper);
+  }
+  .vivid-hero :focus-visible {
+    outline-color: var(--paper);
+  }
+
+  /* Light thick glass for forms on a vivid ground: the same slab family
+     (big radius, bright rim, deep shadow) but a pale frost so ink text and
+     inputs stay easy to read. */
+  .glass-card {
+    position: relative;
+    isolation: isolate;
+    border-radius: 28px;
+    color: var(--ink);
+    background: color-mix(in oklch, var(--paper) 84%, transparent);
+    -webkit-backdrop-filter: blur(36px) saturate(140%);
+    backdrop-filter: blur(36px) saturate(140%);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.9),
+      inset 0 0 40px rgb(255 255 255 / 0.25),
+      0 40px 80px -30px rgb(0 0 0 / 0.55),
+      0 14px 28px -14px rgb(0 0 0 / 0.35);
+  }
+  .glass-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 1), rgb(255 255 255 / 0.3) 40%, rgb(255 255 255 / 0.2) 65%, rgb(255 255 255 / 0.7));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Deep forest wash with the glow behind the slab and a low light. */
+  .vivid-wash {
+    background:
+      radial-gradient(75% 110% at 82% 50%, var(--glow-edge), transparent 75%),
+      radial-gradient(40% 55% at 8% 100%, var(--low), transparent 70%),
+      linear-gradient(100deg, oklch(0.2 0.05 162 / 0.9) 0%, oklch(0.24 0.05 160 / 0.62) 55%, oklch(0.26 0.05 155 / 0.4) 100%);
+  }
+  /* Film grain so the glow reads as light, not a flat gradient. */
+  .vivid-grain {
+    opacity: 0.22;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+
+  /* Thick glass: heavy frost, a bright rim lit from the upper left, an inner
+     glow and a deep soft shadow so it sits off the page like a slab. */
+  .glass-slab {
+    position: relative;
+    isolation: isolate;
+    border-radius: 32px;
+    padding: 1.75rem 1.75rem 1.25rem;
+    color: var(--paper);
+    /* keeps small labels legible where the glow behind is brightest */
+    text-shadow: 0 1px 2px rgb(0 20 25 / 0.3);
+    /* One even frost: a flat tint over a heavy blur, no gradient inside. */
+    background: rgb(var(--tint, 240 245 240) / 0.16);
+    -webkit-backdrop-filter: blur(40px) saturate(150%);
+    backdrop-filter: blur(40px) saturate(150%);
+    box-shadow:
+      inset 0 1.5px 0 rgb(255 255 255 / 0.7),
+      inset 0 -1px 0 rgb(255 255 255 / 0.18),
+      inset 0 0 48px rgb(255 255 255 / 0.1),
+      0 40px 80px -30px rgb(0 0 0 / 0.6),
+      0 14px 28px -14px rgb(0 0 0 / 0.4);
+    transition: opacity 600ms var(--ease-out), translate 600ms var(--ease-out);
+  }
+  @starting-style {
+    .glass-slab {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  .glass-slab::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.12) 38%, rgb(255 255 255 / 0.08) 62%, rgb(255 255 255 / 0.55));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+  .glass-slab::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    opacity: 0.16;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    pointer-events: none;
+  }
+
+  /* The headline figure: thin, huge, lit from above like etched glass. */
+  .glass-figure {
+    font-size: clamp(5.5rem, 11vw, 8rem);
+    font-weight: 200;
+    line-height: 0.9;
+    letter-spacing: -0.05em;
+    background: linear-gradient(180deg, #fff 30%, rgb(255 255 255 / 0.62));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    /* a soft dark edge keeps the thin strokes readable over a bright glow */
+    filter: drop-shadow(0 1px 1px rgb(0 40 50 / 0.35)) drop-shadow(0 6px 18px rgb(0 40 50 / 0.22));
+  }
+  .glass-unit {
+    font-size: 0.42em;
+    font-weight: 300;
+    letter-spacing: 0;
+    margin-left: 0.04em;
+    vertical-align: 0.95em;
+  }
+
+  /* The ruler's marker: a small glass bead riding the scale. */
+  .glass-marker {
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    margin-bottom: 18px;
+    border-radius: 999px;
+    background: radial-gradient(circle at 35% 30%, #fff, rgb(255 255 255 / 0.55) 45%, rgb(var(--figure-glow, 200 230 220) / 0.55));
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.6),
+      0 0 14px rgb(var(--figure-glow, 200 230 220) / 0.8);
+  }
+
+  /* Smoky glass chip for dark grounds: paper label, light rim. */
+  .lg.lg-smoke {
+    --lg-fill: rgb(255 255 255 / 0.12);
+    --lg-refract: rgb(255 255 255 / 0.1);
+    --lg-thick: rgb(20 50 36 / 0.85);
+    --lg-rim: rgb(255 255 255 / 0.45);
+    --lg-rim-2: rgb(255 255 255 / 0.14);
+    --lg-rim-a: rgb(255 255 255 / 0.7);
+    --lg-rim-b: rgb(255 255 255 / 0.08);
+    --lg-rim-c: rgb(255 255 255 / 0.35);
+    --lg-sheen: 0.12;
+    --lg-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
+    background-color: var(--lg-fill);
+    color: var(--paper);
+  }
+  .lg-smoke:focus-visible {
+    outline-color: var(--paper);
+  }
+}
+
+/* Safari/Firefox without backdrop-filter, and reduced transparency: a solid,
+   readable forest slab instead of frost. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-card {
+    background: var(--paper);
+  }
+  .glass-slab {
+    background: linear-gradient(165deg, oklch(0.42 0.06 150 / 0.95), oklch(0.3 0.05 155 / 0.95));
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--paper);
+  }
+  .glass-slab {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: oklch(0.3 0.05 155);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass-slab {
+    transition: none;
+  }
+}
+
+/* The landing trail on a vivid ground: a light line instead of forest. */
+.vivid-hero [data-trail] {
+  background-color: rgb(255 255 255 / 0.5);
+}
+
+/* ============================================================================
+   Top bar: a floating glass capsule. The links share one recessed track and
+   the current page gets a glass bead; the main action is a bright pill.
+   ========================================================================== */
+@layer components {
+  .topbar {
+    --lg-fill: color-mix(in oklch, var(--forest-deep) 62%, transparent);
+    --lg-refract: color-mix(in oklch, var(--forest-deep) 52%, transparent);
+    --lg-thick: color-mix(in oklch, var(--forest-deep) 94%, transparent);
+    --lg-rim: rgb(255 255 255 / 0.42);
+    --lg-rim-a: rgb(255 255 255 / 0.7);
+    --lg-rim-c: rgb(255 255 255 / 0.35);
+    --lg-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.42), 0 2px 6px rgb(0 0 0 / 0.16);
+    -webkit-backdrop-filter: saturate(180%) blur(26px);
+    backdrop-filter: saturate(180%) blur(26px);
+  }
+  .topbar-sheet {
+    transition: opacity 180ms var(--ease-out), translate 180ms var(--ease-out);
+  }
+  @starting-style {
+    .topbar-sheet {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+
+  /* The recessed track the links sit in. */
+  .topbar-track {
+    background: rgb(0 0 0 / 0.2);
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.28),
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 1px 0 rgb(255 255 255 / 0.08);
+  }
+  .topbar-link {
+    display: inline-flex;
+    align-items: center;
+    height: 2.25rem;
+    padding-inline: 0.95rem;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.78);
+    text-decoration: none;
+    transition:
+      background-color 160ms var(--ease-out),
+      color 160ms var(--ease-out),
+      box-shadow 160ms var(--ease-out),
+      scale 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-link:hover {
+      color: var(--paper);
+      background-color: rgb(255 255 255 / 0.08);
+    }
+  }
+  .topbar-link:active {
+    scale: 0.97;
+  }
+  /* The glass bead on the current page. */
+  .topbar-link[aria-current="page"] {
+    color: var(--paper);
+    font-weight: 600;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.12));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.5),
+      inset 0 0 0 1px rgb(255 255 255 / 0.12),
+      0 2px 6px rgb(0 0 0 / 0.25);
+  }
+
+  /* The main action: a bright paper pill. */
+  .topbar-cta {
+    display: inline-flex;
+    align-items: center;
+    height: 2.5rem;
+    padding-inline: 1.1rem;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 650;
+    white-space: nowrap;
+    color: var(--forest-deep);
+    text-decoration: none;
+    background: linear-gradient(180deg, #fff, var(--paper));
+    box-shadow:
+      inset 0 -1px 0 rgb(0 0 0 / 0.08),
+      0 4px 14px -4px rgb(0 0 0 / 0.35);
+    transition: background-color 160ms var(--ease-out), scale 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .topbar-cta:hover {
+      background: linear-gradient(180deg, #fff, var(--forest-soft));
+    }
+  }
+  .topbar-cta:active {
+    scale: 0.97;
+  }
+
+  .topbar-menu {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    color: var(--paper);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+    transition: background-color 160ms var(--ease-out), scale 160ms var(--ease-out);
+  }
+  .topbar-menu:active {
+    scale: 0.95;
+  }
+  .topbar-sheet .topbar-link {
+    height: 2.75rem;
+    font-size: 0.9375rem;
+  }
+
+  /* Sign in sits beside the pill as a quiet ghost button. */
+  .topbar .nav-bubble {
+    height: 2.5rem;
+    border-radius: 12px;
+    padding-inline: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-sheet {
+    transition: none;
   }
 }
